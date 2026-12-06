@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-06T11:00:00.000Z",
+  "profile": {
+    "name": {
+      "en": "Shady Essam",
+      "ar": "شادي عصام"
+    },
+    "displayName": {
+      "en": "Shady Essam",
+      "ar": "شادي عصام"
+    },
+    "headline": {
+      "en": "Mobile app developer",
+      "ar": "مطوّر تطبيقات موبايل"
+    },
+    "location": {
+      "en": "Alexandria, Egypt",
+      "ar": "الإسكندرية، مصر"
+    },
+    "intro": {
+      "en": "I build mobile apps, and I came to them through selling, designing and editing. Shop floors, Photoshop and a cutting room are what I bring to a screen.",
+      "ar": "ببني تطبيقات موبايل، ووصلت لها من خلال البيع والتصميم والمونتاج. خبرة في التعامل مع الناس، وفي فوتوشوب والمونتاج، هي اللي بجيبها معايا للشاشة."
+    },
+    "about": {
+      "en": "I have worked in sales for about a year, in a pharmacy and a food shop. I also freelanced in graphic design with Photoshop and Illustrator, and freelanced in video montage. Today I work at an educational centre.",
+      "ar": "اشتغلت في مجال المبيعات حوالي سنة، في صيدلية ومحل أكل. واشتغلت فريلانس في التصميم الجرافيكي بفوتوشوب وإليستريتور، وفريلانس في المونتاج. حاليًا بشتغل في مركز تعليمي."
+    },
+    "email": "",
+    "phone": "",
+    "links": {
+      "linkedin": "https://www.linkedin.com/in/shady-essam-8a6130265",
+      "github": "",
+      "behance": ""
+    },
+    "photo": "",
+    "statusNote": {
+      "en": "Mobile app developer · Alexandria, Egypt",
+      "ar": "مطوّر تطبيقات موبايل · الإسكندرية، مصر"
+    }
+  },
+  "work": [
+    {
+      "id": "sample-pocket-ledger",
+      "slug": "pocket-ledger",
+      "sample": true,
+      "title": {
+        "en": "Pocket Ledger",
+        "ar": "بوكِت ليدجر"
+      },
+      "tagline": {
+        "en": "A daily spending app for shop owners who count in cash.",
+        "ar": "تطبيق لمتابعة المصاريف اليومية لأصحاب المحلات اللي بيحسبوا كاش."
+      },
+      "year": "2026",
+      "role": {
+        "en": "Mobile development, UI design",
+        "ar": "تطوير الموبايل، تصميم الواجهة"
+      },
+      "stack": [
+        "Sample"
+      ],
+      "summary": {
+        "en": "Sample project. Replace it with your own work from the admin panel.",
+        "ar": "مشروع تجريبي. استبدله بشغلك من لوحة التحكم."
+      },
+      "body": {
+        "en": "This is a sample entry so the page reads as a finished site. Delete it, or edit every field, from the admin panel at /admin.",
+        "ar": "ده نموذج تجريبي بس عشان الصفحة تبان كاملة. امسحه أو عدّل كل خانة من لوحة التحكم على /admin."
+      },
+      "cover": "",
+      "gallery": [],
+      "link": ""
+    },
+    {
+      "id": "sample-daily-habit",
+      "slug": "daily-habit",
+      "sample": true,
+      "title": {
+        "en": "Daily Habit",
+        "ar": "ديلي هابِت"
+      },
+      "tagline": {
+        "en": "A quiet habit tracker with one screen and no accounts.",
+        "ar": "متتبع عادات بسيط بشاشة واحدة ومن غير حسابات."
+      },
+      "year": "2026",
+      "role": {
+        "en": "Mobile development",
+        "ar": "تطوير الموبايل"
+      },
+      "stack": [
+        "Sample"
+      ],
+      "summary": {
+        "en": "Sample project. Replace it with your own work from the admin panel.",
+        "ar": "مشروع تجريبي. استبدله بشغلك من لوحة التحكم."
+      },
+      "body": {
+        "en": "This is a sample entry so the page reads as a finished site. Delete it, or edit every field, from the admin panel at /admin.",
+        "ar": "ده نموذج تجريبي بس عشان الصفحة تبان كاملة. امسحه أو عدّل كل خانة من لوحة التحكم على /admin."
+      },
+      "cover": "",
+      "gallery": [],
+      "link": ""
+    },
+    {
+      "id": "sample-city-guide",
+      "slug": "city-guide",
+      "sample": true,
+      "title": {
+        "en": "City Guide",
+        "ar": "سيتي جايد"
+      },
+      "tagline": {
+        "en": "An offline guide to the small shops of Alexandria.",
+        "ar": "دليل أوفلاين للمحلات الصغيرة في الإسكندرية."
+      },
+      "year": "2026",
+      "role": {
+        "en": "Mobile development, content design",
+        "ar": "تطوير الموبايل، تصميم المحتوى"
+      },
+      "stack": [
+        "Sample"
+      ],
+      "summary": {
+        "en": "Sample project. Replace it with your own work from the admin panel.",
+        "ar": "مشروع تجريبي. استبدله بشغلك من لوحة التحكم."
+      },
+      "body": {
+        "en": "This is a sample entry so the page reads as a finished site. Delete it, or edit every field, from the admin panel at /admin.",
+        "ar": "ده نموذج تجريبي بس عشان الصفحة تبان كاملة. امسحه أو عدّل كل خانة من لوحة التحكم على /admin."
+      },
+      "cover": "",
+      "gallery": [],
+      "link": ""
+    }
+  ],
+  "experience": [
+    {
+      "id": "exp-elsaleh",
+      "role": {
+        "en": "Assistant",
+        "ar": "مساعد"
+      },
+      "company": {
+        "en": "Elsaleh Center",
+        "ar": "مركز الصالح"
+      },
+      "type": {
+        "en": "Full-time",
+        "ar": "دوام كامل"
+      },
+      "location": {
+        "en": "Alexandria, Egypt",
+        "ar": "الإسكندرية، مصر"
+      },
+      "period": {
+        "en": "May 2023 — Present",
+        "ar": "مايو ٢٠٢٣ — الآن"
+      },
+      "summary": {
+        "en": "",
+        "ar": ""
+      }
+    },
+    {
+      "id": "exp-askus",
+      "role": {
+        "en": "Sales",
+        "ar": "مبيعات"
+      },
+      "company": {
+        "en": "Ask Us",
+        "ar": "اسألنا"
+      },
+      "type": {
+        "en": "Full-time",
+        "ar": "دوام كامل"
+      },
+      "location": {
+        "en": "Alexandria, Egypt",
+        "ar": "الإسكندرية، مصر"
+      },
+      "period": {
+        "en": "Apr 2022 — Jun 2023",
+        "ar": "أبريل ٢٠٢٢ — يونيو ٢٠٢٣"
+      },
+      "summary": {
+        "en": "",
+        "ar": ""
+      }
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-alex",
+      "school": {
+        "en": "Alexandria University",
+        "ar": "جامعة الإسكندرية"
+      },
+      "degree": {
+        "en": "",
+        "ar": ""
+      },
+      "period": {
+        "en": "",
+        "ar": ""
+      },
+      "note": {
+        "en": "Add your faculty, degree and graduation year in the admin panel.",
+        "ar": "أضف الكلية والدرجة وسنة التخرج من لوحة التحكم."
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "cap-mobile",
+      "title": {
+        "en": "Mobile apps",
+        "ar": "تطبيقات الموبايل"
+      },
+      "items": {
+        "en": "Add the frameworks and tools you use",
+        "ar": "أضف الأدوات والفريموركس اللي بتستخدمها"
+      },
+      "placeholder": true
+    },
+    {
+      "id": "cap-design",
+      "title": {
+        "en": "Graphic design",
+        "ar": "تصميم جرافيك"
+      },
+      "items": {
+        "en": "Photoshop · Illustrator",
+        "ar": "فوتوشوب · إليستريتور"
+      },
+      "placeholder": false
+    },
+    {
+      "id": "cap-video",
+      "title": {
+        "en": "Video montage",
+        "ar": "مونتاج"
+      },
+      "items": {
+        "en": "Editing and montage, freelance",
+        "ar": "مونتاج وتحرير فيديو، فريلانس"
+      },
+      "placeholder": false
+    },
+    {
+      "id": "cap-sales",
+      "title": {
+        "en": "Sales & retail",
+        "ar": "بيع وتجزئة"
+      },
+      "items": {
+        "en": "A year of selling, pharmacy and food shop floors",
+        "ar": "سنة في البيع، صيدلية ومحل أكل"
+      },
+      "placeholder": false
+    }
+  ],
+  "contact": {
+    "note": {
+      "en": "Tell me what you want to build. I answer from Alexandria.",
+      "ar": "قولي عايز تبني إيه، وبجاوب من الإسكندرية."
+    },
+    "emailPlaceholder": {
+      "en": "Add your email in the admin panel",
+      "ar": "أضف إيميلك من لوحة التحكم"
+    }
+  },
+  "seo": {
+    "title": {
+      "en": "Shady Essam — Mobile app developer",
+      "ar": "شادي عصام — مطوّر تطبيقات موبايل"
+    },
+    "description": {
+      "en": "Portfolio of Shady Essam, a mobile app developer in Alexandria, Egypt.",
+      "ar": "بورتفوليو شادي عصام، مطوّر تطبيقات موبايل في الإسكندرية، مصر."
+    }
+  }
+}

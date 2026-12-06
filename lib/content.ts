@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { getPool } from './db';
 
 /* ------------------------------------------------------------------ types */
 
@@ -255,47 +256,145 @@ export const seedContent: Content = {
  * the pages or the API routes needs to change.
  */
 
-const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), 'data');
-const MEDIA_DIR = path.join(DATA_DIR, 'media');
-const CONTENT_FILE = path.join(DATA_DIR, 'content.json');
-const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
+/**
+ * Postgres-backed store (Neon).
+ *
+ * Same six functions as before, so pages, API routes and the admin panel are
+ * untouched:
+ *   readContent / writeContent / readMessages / addMessage / saveMedia / readMedia
+ *
+ * Two tables, created on first boot:
+ *   content(id text primary key, data jsonb, updated_at timestamptz)  -- row 'site', row 'messages'
+ *   media  (id text primary key, mime text, bytes bytea)
+ *
+ * A single-user portfolio holds one content document, a few hundred contact
+ * messages and a handful of images, so the bytes live in the same database as
+ * the text and there is no object store to configure.
+ *
+ * Seeding: on first boot, if the 'site' row does not exist, it is inserted from
+ * seed/content.json (the content.json the site was serving before the port).
+ * Nothing is overwritten on later boots, so admin edits survive restarts.
+ */
 
-async function ensureDirs() {
-  await fs.mkdir(MEDIA_DIR, { recursive: true });
+const CONTENT_ID = 'site';
+const MESSAGES_ID = 'messages';
+const MAX_MESSAGES = 300;
+
+let schemaReady: Promise<void> | null = null;
+
+function db() {
+  return getPool();
+}
+
+function cloneSeed(): Content {
+  return JSON.parse(JSON.stringify(seedContent)) as Content;
+}
+
+/** The content.json this site served before the port, kept in the repo. */
+async function loadSeed(): Promise<Content> {
+  try {
+    const raw = await fs.readFile(path.join(process.cwd(), 'seed', 'content.json'), 'utf8');
+    return { ...seedContent, ...(JSON.parse(raw) as Content) };
+  } catch {
+    return cloneSeed();
+  }
+}
+
+async function createSchema(): Promise<void> {
+  await db().query(
+    `create table if not exists content (
+       id text primary key,
+       data jsonb not null,
+       updated_at timestamptz not null default now()
+     )`
+  );
+  await db().query(
+    `create table if not exists media (
+       id text primary key,
+       mime text not null,
+       bytes bytea not null
+     )`
+  );
+  const seed = await loadSeed();
+  await db().query(
+    `insert into content (id, data, updated_at) values ($1, $2::jsonb, now())
+     on conflict (id) do nothing`,
+    [CONTENT_ID, JSON.stringify(seed)]
+  );
+  await db().query(
+    `insert into content (id, data, updated_at) values ($1, '[]'::jsonb, now())
+     on conflict (id) do nothing`,
+    [MESSAGES_ID]
+  );
+}
+
+function ready(): Promise<void> {
+  if (!schemaReady) {
+    schemaReady = createSchema().catch((err: Error) => {
+      schemaReady = null; // retry on the next request instead of caching the failure
+      throw err;
+    });
+  }
+  return schemaReady;
 }
 
 export async function readContent(): Promise<Content> {
   try {
-    const raw = await fs.readFile(CONTENT_FILE, 'utf8');
-    const parsed = JSON.parse(raw) as Content;
-    return { ...seedContent, ...parsed };
-  } catch {
-    return JSON.parse(JSON.stringify(seedContent)) as Content;
+    await ready();
+    const { rows } = await db().query<{ data: Content }>('select data from content where id = $1', [CONTENT_ID]);
+    if (!rows.length) return cloneSeed();
+    return { ...seedContent, ...rows[0].data };
+  } catch (err) {
+    // A database blip should not blank the site: serve the seed and log it.
+    console.error('[content] readContent failed:', (err as Error).message);
+    return cloneSeed();
   }
 }
 
 export async function writeContent(next: Content): Promise<Content> {
-  await ensureDirs();
+  await ready();
   const merged: Content = { ...seedContent, ...next, updatedAt: new Date().toISOString() };
-  const tmp = `${CONTENT_FILE}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(merged, null, 2), 'utf8');
-  await fs.rename(tmp, CONTENT_FILE);
+  await db().query(
+    `insert into content (id, data, updated_at) values ($1, $2::jsonb, now())
+     on conflict (id) do update set data = excluded.data, updated_at = now()`,
+    [CONTENT_ID, JSON.stringify(merged)]
+  );
   return merged;
 }
 
 export async function readMessages(): Promise<Message[]> {
   try {
-    return JSON.parse(await fs.readFile(MESSAGES_FILE, 'utf8')) as Message[];
-  } catch {
+    await ready();
+    const { rows } = await db().query<{ data: Message[] }>('select data from content where id = $1', [MESSAGES_ID]);
+    return Array.isArray(rows[0]?.data) ? rows[0].data : [];
+  } catch (err) {
+    console.error('[content] readMessages failed:', (err as Error).message);
     return [];
   }
 }
 
 export async function addMessage(message: Message): Promise<void> {
-  await ensureDirs();
-  const list = await readMessages();
-  list.unshift(message);
-  await fs.writeFile(MESSAGES_FILE, JSON.stringify(list.slice(0, 300), null, 2), 'utf8');
+  await ready();
+  const client = await db().connect();
+  try {
+    await client.query('begin');
+    const { rows } = await client.query<{ data: Message[] }>(
+      'select data from content where id = $1 for update',
+      [MESSAGES_ID]
+    );
+    const list = Array.isArray(rows[0]?.data) ? rows[0].data : [];
+    list.unshift(message);
+    await client.query('update content set data = $2::jsonb, updated_at = now() where id = $1', [
+      MESSAGES_ID,
+      JSON.stringify(list.slice(0, MAX_MESSAGES))
+    ]);
+    await client.query('commit');
+  } catch (err) {
+    await client.query('rollback').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 const EXT: Record<string, string> = {
@@ -311,23 +410,29 @@ export function mediaExtension(type: string): string | null {
 }
 
 export async function saveMedia(buf: Buffer, type: string): Promise<string> {
-  await ensureDirs();
+  await ready();
   const ext = mediaExtension(type);
   if (!ext) throw new Error('unsupported_type');
-  const id = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 24);
-  const file = path.join(MEDIA_DIR, `${id}.${ext}`);
-  await fs.writeFile(file, buf);
-  return `/media/${id}.${ext}`;
+  const id = `${crypto.createHash('sha256').update(buf).digest('hex').slice(0, 24)}.${ext}`;
+  await db().query('insert into media (id, mime, bytes) values ($1, $2, $3) on conflict (id) do nothing', [
+    id,
+    type,
+    buf
+  ]);
+  return `/media/${id}`;
 }
 
 export async function readMedia(name: string): Promise<{ buf: Buffer; type: string } | null> {
   if (!/^[a-f0-9]{24}\.(png|jpg|webp|gif|avif)$/.test(name)) return null;
   try {
-    const buf = await fs.readFile(path.join(MEDIA_DIR, name));
-    const ext = name.split('.').pop() as string;
-    const type = Object.entries(EXT).find(([, e]) => e === ext)?.[0] || 'application/octet-stream';
-    return { buf, type };
-  } catch {
+    await ready();
+    const { rows } = await db().query<{ mime: string; bytes: Buffer }>('select mime, bytes from media where id = $1', [
+      name
+    ]);
+    if (!rows.length) return null;
+    return { buf: rows[0].bytes, type: rows[0].mime };
+  } catch (err) {
+    console.error('[content] readMedia failed:', (err as Error).message);
     return null;
   }
 }

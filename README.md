@@ -24,7 +24,7 @@ Copy `.env.example` to `.env.local` and set:
 | --- | --- |
 | `ADMIN_PASSWORD_HASH` | Admin password, hashed. Format `pbkdf2$iterations$saltHex$hashHex`. |
 | `SESSION_SECRET` | Random string used to sign the admin session cookie. |
-| `DATA_DIR` | Where `content.json`, `messages.json` and `media/` live. Defaults to `./data`. |
+| `DATABASE_URL` | Neon Postgres connection string (the pooled one). |
 
 Generate a hash (Node 18+):
 
@@ -38,12 +38,21 @@ Without `ADMIN_PASSWORD_HASH` the app accepts the development password `shady-pr
 
 ## Storage
 
-Content lives in files under `DATA_DIR`, behind the six functions in `lib/content.ts`
+Content lives in Postgres, behind the six functions in `lib/content.ts`
 (`readContent`, `writeContent`, `readMessages`, `addMessage`, `saveMedia`, `readMedia`).
-This needs a host with a **persistent disk** (VPS, Docker, Render, Railway, Fly).
-On a serverless host such as Vercel the filesystem is ephemeral, so those six functions
-must be reimplemented over Postgres plus object storage. Nothing in the pages or the API
-routes changes if they are.
+Nothing in the pages, the API routes or the admin panel knows where the bytes are.
+
+Two tables, created on first boot if they do not exist:
+
+| Table | Columns | Rows |
+| --- | --- | --- |
+| `content` | `id text primary key, data jsonb, updated_at timestamptz` | `site` (the content document), `messages` (the contact inbox, newest first, capped at 300) |
+| `media` | `id text primary key, mime text, bytes bytea` | one row per uploaded image, served by `/media/<id>` |
+
+On first boot, if the `site` row is missing it is seeded from `seed/content.json`
+(the `content.json` the file-backed version was serving). Later boots never
+overwrite it, so admin edits, contact messages and uploads survive restarts and
+redeploys on hosts with an ephemeral filesystem.
 
 ## Content
 
